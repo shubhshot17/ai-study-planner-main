@@ -19,6 +19,13 @@ class ProductionConfig(Config):
     DEBUG = False
     TESTING = False
 
+    def __init__(self):
+        super().__init__()
+        if not os.getenv('SECRET_KEY'):
+            raise RuntimeError(
+                'SECRET_KEY environment variable must be set in production.'
+            )
+
 class TestingConfig(Config):
     """Testing configuration"""
     SQLALCHEMY_DATABASE_URI = 'sqlite:///:memory:'

@@ -44,16 +44,23 @@ class GeminiProvider(AIProvider):
     
     def __init__(self, model_override: str = None):
         try:
-            import google.generativeai as genai
+            from google import genai
             self.genai = genai
             self.available = True
         except ImportError:
-            logger.warning("⚠️ google-generativeai not installed")
-            self.available = False
-            return
+            try:
+                import google.generativeai as genai
+                self.genai = genai
+                self._legacy = True
+                self.available = True
+            except ImportError:
+                logger.warning("⚠️ google-genai not installed")
+                self.available = False
+                return
         
+        self._legacy = False
         api_key = os.getenv("GEMINI_API_KEY", "").strip()
-        model = model_override or os.getenv("GEMINI_MODEL", "gemini-2.0-flash")
+        model = model_override or os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
         
         if not api_key:
             logger.warning("⚠️ GEMINI_API_KEY not set")
@@ -61,8 +68,7 @@ class GeminiProvider(AIProvider):
             return
         
         try:
-            genai.configure(api_key=api_key)
-            self.model = genai.GenerativeModel(model)
+            self.client = genai.Client(api_key=api_key)
             self.api_key = api_key
             self.model_name = model
             logger.info(f"✅ Gemini provider initialized: {model}")
@@ -86,7 +92,10 @@ class GeminiProvider(AIProvider):
                 "- Each object must have 'question' and 'answer' keys"
             )
             
-            response = self.model.generate_content(prompt, generation_config={'temperature': 0.7})
+            response = self.client.models.generate_content(
+                model=self.model_name,
+                contents=prompt
+            )
             text = response.text if response else ""
             
             if not text:
@@ -120,7 +129,10 @@ class GeminiProvider(AIProvider):
                 '[{"day": 1, "topic": "...", "hours": 2, "details": "..."}, ...]\n'
             )
             
-            response = self.model.generate_content(prompt, generation_config={'temperature': 0.5})
+            response = self.client.models.generate_content(
+                model=self.model_name,
+                contents=prompt
+            )
             text = response.text if response else ""
             
             if not text:
