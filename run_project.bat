@@ -23,10 +23,10 @@ if not exist "%FRONTEND_DIR%\package.json" (
 )
 
 echo Starting backend...
-start "AI Study Planner Backend" cmd /k "cd /d \\\"%BACKEND_DIR%\\\" && \\\"%VENV_DIR%\\Scripts\\python.exe\\\" -m pip install -r requirements.txt && \\\"%VENV_DIR%\\Scripts\\python.exe\\\" app_clean.py"
+start "AI Study Planner Backend" /D "%BACKEND_DIR%" cmd /k "set FLASK_ENV=development&& "%VENV_DIR%\Scripts\python.exe" -m pip install -r requirements.txt && "%VENV_DIR%\Scripts\python.exe" app_clean.py"
 
 echo Starting frontend...
-start "AI Study Planner Frontend" cmd /k "cd /d \\\"%FRONTEND_DIR%\\\" && npm install && npm run dev -- --host 0.0.0.0"
+start "AI Study Planner Frontend" /D "%FRONTEND_DIR%" cmd /k "npm install && npm run dev -- --host 0.0.0.0"
 
 echo.
 echo Project started.
